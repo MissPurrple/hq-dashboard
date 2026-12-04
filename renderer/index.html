@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>HQ</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- First run -->
+<section class="band" id="setup" hidden><div class="wrap narrow">
+  <div class="hand">Welcome</div>
+  <h1>Set up your <em>HQ</em></h1>
+  <div class="sheet tape" style="margin-top:28px">
+    <div class="field"><label for="sName">What should HQ call you?</label><input id="sName" type="text" maxlength="40" placeholder="Your name or nickname"></div>
+    <div class="field"><label for="sHours">Check my dashboards every</label>
+      <select id="sHours"><option value="1">1 hour</option><option value="2">2 hours</option><option value="4" selected>4 hours</option><option value="6">6 hours</option><option value="12">12 hours</option><option value="24">day</option></select></div>
+    <div class="field"><label>System colour</label><div class="swatches" id="sAccent"></div></div>
+    <div class="sub">Your dashboards</div>
+    <p class="small">HTML files on this PC, a folder of them, or web links. Each one becomes a card.</p>
+    <div class="row"><button type="button" class="pickFiles">Add files</button><button type="button" class="pickFolder">Add a folder</button></div>
+    <form class="row urlForm"><input class="urlIn" type="text" placeholder="https://… (a dashboard on the web)"><button type="submit">Add link</button></form>
+    <ul class="srcList" id="sSources"></ul>
+    <div class="sub">Accounts to track <span class="small">(optional)</span></div>
+    <p class="small">Followers, subscribers, sales: anything you count. You type the number in when it changes.</p>
+    <div id="sPlatforms" class="plist"></div>
+    <div class="row"><button type="button" id="sAddPlat">Add an account</button></div>
+    <div class="row" style="margin-top:24px"><button class="btn solid" type="button" id="sStart">Start</button><span class="small" id="sMsg"></span></div>
+  </div>
+</div></section>
+
+<!-- The desk -->
+<div id="app" hidden>
+<header class="band"><div class="wrap">
+  <div><div class="hand" id="date"></div><h1 id="greet"></h1></div>
+  <div class="tools">
+    <span class="small" id="fresh"></span>
+    <button id="refresh" type="button">Read now</button>
+    <button id="settingsBtn" type="button" aria-label="Settings" title="Settings">⚙</button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="banner" id="banner" role="status"></div>
+  <section class="system" id="system" aria-label="System">
+    <div class="stitle">[ SYSTEM ]</div>
+    <div class="srow" id="sysStatus"></div>
+    <div class="slabel" id="statsLabel">Stats</div>
+    <div class="srow accounts" id="accounts"></div>
+    <div class="squest" id="squest"></div>
+    <div class="warn" id="penalty"></div>
+  </section>
+  <section class="top">
+    <div class="sheet tape">
+      <h2>On the docket</h2>
+      <div class="dofirst" id="dofirst"></div>
+      <p class="headline" id="headline"></p>
+      <ul class="dock" id="docket"></ul>
+      <details class="more" id="moreWrap" hidden><summary id="moreSum"></summary><ul class="dock" id="docketMore"></ul></details>
+      <p class="remind">Tick the box when it's done. It drops off here.</p>
+      <div class="sub">To get further</div>
+      <ul class="dock" id="further"></ul>
+    </div>
+    <div class="col">
+      <div class="sheet pomo" id="pomo">
+        <div class="pomo-top"><div class="hand" id="pomoMode">Focus</div><div class="seg" role="group" aria-label="Timer mode"><button type="button" data-pm="focus" class="on">Focus</button><button type="button" data-pm="break">Break</button></div></div>
+        <div class="pomo-len"><label>Focus <input id="pomoF" type="number" min="1" max="180"> min</label><label>Break <input id="pomoB" type="number" min="1" max="60"> min</label><label class="small"><input id="pomoAuto" type="checkbox"> start the break by itself</label></div>
+        <div class="pomo-time" id="pomoTime" role="timer">50:00</div>
+        <div class="bar"><i id="pomoBar" style="width:0%"></i></div>
+        <div class="row" style="margin-top:8px"><button class="btn solid" type="button" id="pomoGo">Start</button><button type="button" id="pomoReset">Reset</button><span class="small" id="pomoCount"></span></div>
+      </div>
+      <div class="sheet">
+        <div class="hand">In progress</div>
+        <ul class="dock" id="doing"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section style="margin-top:34px" id="connWrap"><h2>Connections</h2><nav class="links" id="links"></nav></section>
+
+  <section style="margin-top:34px">
+    <h2>Dashboards</h2>
+    <div class="small">Drag to reorder · click for everything open</div>
+    <div class="board" id="board"></div>
+  </section>
+</div></main>
+</div>
+
+<div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="sheet tape panel" id="panel"></div></div>
+<div class="overlay" id="sysov" role="dialog" aria-modal="true" aria-labelledby="sTitle"><div class="system syspanel" id="syspanel"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="xppop" id="xppop" role="status" aria-live="polite" hidden><div class="xpline"><span id="xpLv"></span><b id="xpNum"></b><span id="xpGain"></span></div><div class="sbar"><i id="xpBar"></i></div></div>
+
+<script src="../src/logic.js"></script>
+<script src="../src/game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

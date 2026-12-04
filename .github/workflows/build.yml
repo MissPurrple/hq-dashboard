@@ -1,0 +1,46 @@
+# Builds the Windows installer on a real Windows machine and attaches it to a GitHub Release.
+name: Build Windows installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Nothing by default; the build job gets only what it needs.
+permissions: {}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write   # to create the release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts   # no install scripts from dependencies run on the build machine
+      - run: npm test
+      - name: Build installer
+        run: npx electron-builder --win nsis --x64 --publish never
+      - name: Smoke test (launch the built app on Windows)
+        run: node test/smoke.js "dist/win-unpacked/HQ.exe"
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          EXE=$(ls dist/*Setup*.exe)
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" "$EXE" --clobber
+          else
+            gh release create "v$VERSION" "$EXE" --title "HQ $VERSION" --notes "Download the Setup .exe below, double-click it, and HQ installs and opens, then asks a few setup questions."
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: installer
+          path: dist/*Setup*.exe
