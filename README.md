@@ -92,3 +92,7 @@ npm test
 ```
 
 Pushing to `main` builds the Windows installer with GitHub Actions and attaches it to a Release.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
